@@ -53,6 +53,17 @@ public static partial class HostExports
     [JSExport("__fui_on_worker_message")]
     public static void OnWorkerMessage(uint workerId, uint kind, string text) => HostEvents.OnWorkerMessage(workerId, kind, text);
 
+    [JSExport("__fui_on_external_drag_event")]
+    public static uint OnExternalDragEvent(uint eventType, ulong handle, float x, float y, uint modifiers, byte[] payload) =>
+        HostEvents.OnExternalDragEvent(eventType, handle, x, y, modifiers, payload);
+
+    [JSExport("__fui_on_worker_chunk")]
+    public static void OnWorkerChunk(uint workerId, byte[] bytes) => HostEvents.OnWorkerChunk(workerId, bytes);
+
+    [JSExport("__fui_on_file_result")]
+    public static void OnFileResult(uint requestId, uint status, double first, double second, byte[] payload) =>
+        HostEvents.OnFileResult(requestId, status, first, second, payload);
+
     [JSExport("__fui_on_svg_loaded")]
     public static void OnSvgLoaded(uint svgId, float width, float height) => HostEvents.OnSvgLoaded(svgId, width, height);
 

@@ -4,11 +4,15 @@
 // bundled into NetWasm's page runtime), so they meet through one global: the adapter installs
 // it before it opens the NetWasm module, and every JSImport call reads it.
 
+import type { WasmAppHostContext } from '@effindomv2/runtime/managed-harness';
+
 import type { AppMemory, OutElement } from './app-memory.ts';
 
 export interface FuiCsTier3Bridge {
   readonly memory: AppMemory;
   readonly imports: WebAssembly.Imports;
+  /** The browser objects the harness keeps behind the ids it gives the app: picked and dropped files. */
+  readonly host: WasmAppHostContext;
 }
 
 declare global {

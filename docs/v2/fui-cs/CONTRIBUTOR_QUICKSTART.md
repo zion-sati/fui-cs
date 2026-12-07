@@ -58,7 +58,7 @@ and a change is done only when both pass:
 
 - **desktop**: on .NET, for fast iteration (`-f net11.0`);
 - **netwasm**: compiled to WebAssembly with NetWasm and run there, which
-  catches compiler-specific behavior (`-f netwasm0.1`).
+  catches compiler-specific behavior (`-f net10.0-netwasm`).
 
 The NetWasm lane supports a subset of TUnit's assertions. The tests use
 `IsEqualTo`, `IsTrue`, `IsFalse`, `IsNull` and `IsNotNull`, join collections

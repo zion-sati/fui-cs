@@ -1,21 +1,33 @@
 ﻿<Project Sdk="NetWasm.Sdk">
 
   <!-- One TUnit project, two lanes: desktop .NET (dotnet run -f net11.0) for fast runs, and
-       NetWasm (dotnet test -f netwasm0.1) to catch compiler-specific behavior. -->
+       NetWasm (dotnet test -f net10.0-netwasm) to catch compiler-specific behavior. -->
   <PropertyGroup>
-    <TargetFrameworks>netwasm0.1;net11.0</TargetFrameworks>
+    <TargetFrameworks>net10.0-netwasm;net11.0</TargetFrameworks>
     <IsTestProject>true</IsTestProject>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 
-  <!-- NetWasm.TUnit 0.10.7 is built from upstream TUnit v1.75.0; the desktop lane pins the same version. -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'netwasm0.1'">
-    <PackageReference Include="NetWasm.TUnit" Version="0.10.7" />
+  <!-- NetWasm.TUnit 0.16.1 is built from upstream TUnit v1.86.6; the desktop lane pins the same version. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-netwasm'">
+    <PackageReference Include="NetWasm.TUnit" Version="0.16.1" />
   </ItemGroup>
+
+  <!-- The NetWasm lane is a WASI executable and runs no JavaScript. NetWasm 0.16.1 rejects a WASI build that declares
+       JavaScript modules even when it imports from none (NWSDK021), and FuiCs passes on NetWasm.Browser's, so the lane
+       drops them once the SDK has collected them from the project references. -->
+  <Target Name="_FuiCsTestsDropJavaScriptModules"
+          AfterTargets="_NetWasmCollectReferencedJavaScriptModules"
+          Condition="'$(TargetFramework)' == 'net10.0-netwasm'">
+    <ItemGroup>
+      <NetWasmJavaScriptModule Remove="@(NetWasmJavaScriptModule)" />
+    </ItemGroup>
+  </Target>
+
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
-    <PackageReference Include="TUnit" Version="1.75.0" />
+    <PackageReference Include="TUnit" Version="1.86.6" />
   </ItemGroup>
 
   <!-- The workbench route's reorder math is plain C#, tested here without the route. -->

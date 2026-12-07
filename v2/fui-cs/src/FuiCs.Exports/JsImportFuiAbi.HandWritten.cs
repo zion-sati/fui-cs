@@ -1,5 +1,8 @@
 // Compiled into every FuiCs application by FuiCs.Exports.targets.
+using System;
 using System.Runtime.InteropServices.JavaScript;
+
+using NetWasm.Browser;
 
 namespace FuiCs.Hosting;
 
@@ -32,6 +35,19 @@ internal sealed partial class JsImportFuiAbi
     public byte[] UiRenderNodeToRgba(ulong handle, uint width, uint height, float scale, float x, float y) =>
         HostBufferImports.RenderNodeToRgba(handle, width, height, scale, x, y);
 
+    public BrowserFile? HostGetStoredFile(string fileId)
+    {
+        using var file = HostFileImports.GetStoredFile(fileId);
+        return file is null ? null : BrowserFiles.FromJSObject(file);
+    }
+
+    public IDisposable HostShareFile(BrowserFile file, out string token)
+    {
+        var share = BrowserFiles.Share(file);
+        token = share.Token;
+        return share;
+    }
+
     private static float[] ToSingles(double[] values)
     {
         var singles = new float[values.Length];
@@ -41,6 +57,12 @@ internal sealed partial class JsImportFuiAbi
         }
         return singles;
     }
+}
+
+internal static class HostFileImports
+{
+    [JSImport("fui_get_stored_file", "fui_host_files")]
+    internal static extern JSObject? GetStoredFile(string fileId);
 }
 
 internal static class HostBufferImports

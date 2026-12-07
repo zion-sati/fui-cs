@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 using FuiCs.Workers;
 using FuiCs.Workers.Hosting;
+
+using NetWasm.Browser;
 
 using TUnit.Assertions;
 using TUnit.Core;
@@ -24,6 +27,11 @@ public sealed class WorkerRuntimeTests
         public void CancelFetch(uint requestId)
         {
         }
+
+        public Task<BrowserFile> ReceiveFileAsync(string token, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public void WriteChunk(byte[] bytes) => throw new NotSupportedException();
     }
 
     /// <summary>The progress the host saw, then the run's result or the message of its failure.</summary>

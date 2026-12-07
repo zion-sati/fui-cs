@@ -194,7 +194,7 @@ test.describe('ComboBox on the dashboard', () => {
     await scrollIntoView(page, 'demo-dashboard:city-combobox', 300);
 
     await clickField(page, 'demo-dashboard:city-combobox');
-    await page.keyboard.press('Control+A');
+    await page.keyboard.press('ControlOrMeta+A');
     await page.keyboard.type('tor');
     await expect.poll(async () => await rowLabels(page)).toEqual(['Toronto']);
     await page.keyboard.press('Enter');

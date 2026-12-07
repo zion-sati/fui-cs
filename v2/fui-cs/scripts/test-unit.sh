@@ -23,5 +23,5 @@ esac
 case "${LANE}" in
   all) dotnet test "${PROJECT}" ;;
   desktop) dotnet test "${PROJECT}" -f net11.0 ;;
-  netwasm) dotnet test "${PROJECT}" -f netwasm0.1 ;;
+  netwasm) dotnet test "${PROJECT}" -f net10.0-netwasm ;;
 esac

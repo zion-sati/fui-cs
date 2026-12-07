@@ -1,19 +1,20 @@
 <Project>
 
-  <!-- The web shell a packaged FuiCs application publishes with, so the publish folder is a complete static site:
-       the EffinDOM runtime from the FuiCs.Runtime package (bridge.js, its manifest, runtime/ and fonts/), the
+  <!-- The web shell a packaged FuiCs application's site has, so the site is complete and its publish folder a static
+       site: the EffinDOM runtime from the FuiCs.Runtime package (bridge.js, its manifest, runtime/ and fonts/), the
        application harness, fui-app.js naming the application module and runtime, and index.html unless the
-       application publishes its own. Set FuiCsWebShell to false to stage the page yourself.
+       application publishes its own. Each is a NetWasm site file: publish copies it, and dotnet run serves it from
+       where it is. Set FuiCsWebShell to false to stage the page yourself.
 
        A routed application lists its other routes, each a FuiCs application project of its own:
 
          <FuiCsRoute Include="Routes/Settings/Settings.csproj" RoutePath="/settings/" Title="Settings" />
 
-       The project itself is the home route, at the site's root. Each route publishes into the folder its path names,
-       with the routed harness and a copy of the page, so every route's address loads directly. FuiCsRouteBase is the
-       address the site is served at (/ by default), FuiCsHomeTitle the home route's title (a single-application
-       site's page title), and a route's module is named after its project file. Each page's title is its route's
-       until the application sets a caption of its own (Application.SetCaption).
+       The project itself is the home route, at the site's root. Each route's module and assets are served from the
+       folder its path names, with the routed harness and a copy of the page, so every route's address loads directly.
+       FuiCsRouteBase is the address the site is served at (/ by default), FuiCsHomeTitle the home route's title (a
+       single-application site's page title), and a route's module is named after its project file. Each page's title
+       is its route's until the application sets a caption of its own (Application.SetCaption).
 
        A Release build runs the runtime in release mode, where its developer tools stay off; FuiCsDevToolsDomMirror
        (disabled, enabled or on-requested) sets them for the site, as fui-config.json's web.devTools.domMirror does
@@ -52,19 +53,42 @@
     </ItemGroup>
   </Target>
 
-  <Target Name="FuiCsPublishWebShell" AfterTargets="Publish" DependsOnTargets="_FuiCsPublishRoutes;_FuiCsResolvePage" Condition="'$(_FuiCsIsApplication)' == 'true' AND '$(FuiCsWebShell)' == 'true'">
-    <Error Condition="'$(FuiCsRuntimeDirectory)' == '' OR !Exists('$(FuiCsRuntimeDirectory)effindom.v2.manifest.json')"
-           Text="The EffinDOM runtime is missing from '$(FuiCsRuntimeDirectory)': the FuiCs.Runtime package, which FuiCs depends on, sets FuiCsRuntimeDirectory." />
-    <Error Condition="'$(FuiCsDevToolsDomMirror)' != '' AND '$(FuiCsDevToolsDomMirror)' != 'disabled' AND '$(FuiCsDevToolsDomMirror)' != 'enabled' AND '$(FuiCsDevToolsDomMirror)' != 'on-requested'"
-           Text="FuiCsDevToolsDomMirror is '$(FuiCsDevToolsDomMirror)'; use disabled, enabled or on-requested." />
+  <!-- The harness to bundle, and where the shell's generated files go: under obj, which the site serves them from. -->
+  <Target Name="_FuiCsResolveWebShell">
     <PropertyGroup>
-      <_FuiCsPublishDir>$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))</_FuiCsPublishDir>
+      <_FuiCsSiteDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'fuics-site'))</_FuiCsSiteDirectory>
       <_FuiCsRouted>false</_FuiCsRouted>
       <_FuiCsRouted Condition="'@(FuiCsRoute)' != ''">true</_FuiCsRouted>
       <!-- The harness to bundle: FuiCsHarness, or in the fui-cs repository, which has no prebuilt one, its source. -->
       <_FuiCsHarnessSource>$(FuiCsHarness)</_FuiCsHarnessSource>
       <_FuiCsHarnessSource Condition="'$(_FuiCsHarnessSource)' == '' AND '$(_FuiCsRouted)' != 'true'">$(_FuiCsAppHarnessSource)</_FuiCsHarnessSource>
       <_FuiCsHarnessSource Condition="'$(_FuiCsHarnessSource)' == '' AND '$(_FuiCsRouted)' == 'true'">$(_FuiCsRoutedHarnessSource)</_FuiCsHarnessSource>
+    </PropertyGroup>
+    <!-- The harness imports its own folder's modules and the EffinDOM runtime, from source or from npm. -->
+    <ItemGroup Condition="'$(_FuiCsHarnessSource)' != ''">
+      <_FuiCsHarnessInput Include="$(_FuiCsHarnessSource);$([System.IO.Path]::GetDirectoryName('$(_FuiCsHarnessSource)'))/**/*.ts" />
+      <_FuiCsHarnessInput Include="$(MSBuildThisFileDirectory)../../browser-bridge/src/**/*.ts" />
+      <_FuiCsHarnessInput Include="$(MSBuildThisFileDirectory)../node_modules/.package-lock.json;$(MSBuildThisFileDirectory)../../../node_modules/.package-lock.json" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Bundling the harness is the shell's slowest step, so it runs only when a module it bundles changed. -->
+  <Target Name="_FuiCsBundleHarness" DependsOnTargets="_FuiCsResolveWebShell"
+          Condition="'$(_FuiCsIsApplication)' == 'true' AND '$(FuiCsWebShell)' == 'true'"
+          Inputs="@(_FuiCsHarnessInput)" Outputs="$(_FuiCsSiteDirectory)harness.js">
+    <Exec Condition="'$(_FuiCsHarnessSource)' != ''" WorkingDirectory="$(MSBuildProjectDirectory)"
+          Command="npx --no-install esbuild &quot;$(_FuiCsHarnessSource)&quot; --bundle --format=esm --platform=browser --target=es2022 --minify --sourcemap --log-level=warning $(FuiCsHarnessEsbuildArguments) --outfile=&quot;$(_FuiCsSiteDirectory)harness.js&quot;" />
+  </Target>
+
+  <!-- The shell's files, as the site's files. -->
+  <Target Name="FuiCsWebShellSiteFiles" BeforeTargets="NetWasmCollectSiteFiles"
+          DependsOnTargets="_FuiCsRouteSiteFiles;_FuiCsRouteSiteFilesOfEachRoute;_FuiCsResolvePage;_FuiCsBundleHarness"
+          Condition="'$(_FuiCsIsApplication)' == 'true' AND '$(FuiCsWebShell)' == 'true'">
+    <Error Condition="'$(FuiCsRuntimeDirectory)' == '' OR !Exists('$(FuiCsRuntimeDirectory)effindom.v2.manifest.json')"
+           Text="The EffinDOM runtime is missing from '$(FuiCsRuntimeDirectory)': the FuiCs.Runtime package, which FuiCs depends on, sets FuiCsRuntimeDirectory." />
+    <Error Condition="'$(FuiCsDevToolsDomMirror)' != '' AND '$(FuiCsDevToolsDomMirror)' != 'disabled' AND '$(FuiCsDevToolsDomMirror)' != 'enabled' AND '$(FuiCsDevToolsDomMirror)' != 'on-requested'"
+           Text="FuiCsDevToolsDomMirror is '$(FuiCsDevToolsDomMirror)'; use disabled, enabled or on-requested." />
+    <PropertyGroup>
       <!-- A runtime without the package's props (one built from source) names its hash in its manifest. -->
       <FuiCsRuntimeSetHash Condition="'$(FuiCsRuntimeSetHash)' == ''">$([System.Text.RegularExpressions.Regex]::Replace($([System.IO.File]::ReadAllText('$(FuiCsRuntimeDirectory)effindom.v2.manifest.json')), '(?s).*"runtime_set_hash"\s*:\s*"([^"]+)".*', '$1'))</FuiCsRuntimeSetHash>
       <!-- A routed site's page is in every route's folder, so it names the manifest from the site's base. -->
@@ -83,28 +107,38 @@
       <_FuiCsRuntimeFile Include="$(FuiCsRuntimeDirectory)bridge.js*;$(FuiCsRuntimeDirectory)effindom.v2.manifest.json" />
       <_FuiCsRuntimeFile Include="$(FuiCsRuntimeDirectory)runtime/**/*" Folder="runtime/" />
       <_FuiCsRuntimeFile Include="$(FuiCsRuntimeDirectory)fonts/**/*" Folder="fonts/" />
-      <_FuiCsPrebuiltHarness Include="$(_FuiCsShellDirectory)harness.js" Condition="'$(_FuiCsHarnessSource)' == '' AND '$(_FuiCsRouted)' != 'true'" />
-      <_FuiCsPrebuiltHarness Include="$(_FuiCsShellDirectory)routed-harness.js" Condition="'$(_FuiCsHarnessSource)' == '' AND '$(_FuiCsRouted)' == 'true'" />
+      <_FuiCsHarnessFile Include="$(_FuiCsShellDirectory)harness.js" Condition="'$(_FuiCsHarnessSource)' == '' AND '$(_FuiCsRouted)' != 'true'" />
+      <_FuiCsHarnessFile Include="$(_FuiCsShellDirectory)routed-harness.js" Condition="'$(_FuiCsHarnessSource)' == '' AND '$(_FuiCsRouted)' == 'true'" />
+      <_FuiCsHarnessFile Include="$(_FuiCsSiteDirectory)harness.js" Condition="'$(_FuiCsHarnessSource)' != ''" />
       <_FuiCsAppConfigLine Include="window.__fuiCsApp = { module: './browser/$(AssemblyName).mjs' }%3B" Condition="'$(_FuiCsRouted)' != 'true'" />
       <_FuiCsAppConfigLine Include="window.__fuiCsRoutes = { routeBase: '$(_FuiCsRouteBase)', routes: [$(_FuiCsHomeRoute), $(_FuiCsOtherRoutes)] }%3B" Condition="'$(_FuiCsRouted)' == 'true'" />
       <_FuiCsAppConfigLine Include="$(_FuiCsRuntimeConfig)" />
+      <!-- Each page carries its route's title, which the routed harness keeps as the address changes. -->
+      <_FuiCsPageFile Include="$(_FuiCsSiteDirectory)index.html" Title="$(FuiCsHomeTitle)" />
+      <_FuiCsPageFile Include="@(_FuiCsRouteProject->'$(_FuiCsSiteDirectory)%(Key)/index.html')" Condition="'$(_FuiCsRouted)' == 'true'" />
     </ItemGroup>
-    <Copy SourceFiles="@(_FuiCsRuntimeFile)" DestinationFiles="@(_FuiCsRuntimeFile->'$(_FuiCsPublishDir)%(Folder)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(_FuiCsPrebuiltHarness)" DestinationFiles="$(_FuiCsPublishDir)harness.js" SkipUnchangedFiles="true" />
-    <Exec Condition="'$(_FuiCsHarnessSource)' != ''" WorkingDirectory="$(MSBuildProjectDirectory)"
-          Command="npx --no-install esbuild &quot;$(_FuiCsHarnessSource)&quot; --bundle --format=esm --platform=browser --target=es2022 --minify --sourcemap --log-level=warning $(FuiCsHarnessEsbuildArguments) --outfile=&quot;$(_FuiCsPublishDir)harness.js&quot;" />
-    <WriteLinesToFile File="$(_FuiCsPublishDir)fui-app.js" Lines="@(_FuiCsAppConfigLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
-    <!-- A single-application site's page, unless the application publishes its own. -->
-    <WriteLinesToFile Condition="'$(_FuiCsRouted)' != 'true' AND ('$(FuiCsPage)' != '' OR !Exists('$(_FuiCsPublishDir)index.html'))"
-                      File="$(_FuiCsPublishDir)index.html" Lines="$([MSBuild]::Escape($(_FuiCsPage.Replace('__FUICS_TITLE__', '$(_FuiCsHomeTitleHtml)'))))" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <MakeDir Directories="$(_FuiCsSiteDirectory);@(_FuiCsPageFile->'%(RootDir)%(Directory)')" />
+    <WriteLinesToFile File="$(_FuiCsSiteDirectory)fui-app.js" Lines="@(_FuiCsAppConfigLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <WriteLinesToFile File="%(_FuiCsPageFile.Identity)" Lines="$([MSBuild]::Escape($(_FuiCsPage.Replace('__FUICS_TITLE__', $([System.String]::Copy('%(_FuiCsPageFile.Title)').Replace('&amp;', '&amp;amp;').Replace('&lt;', '&amp;lt;').Replace('&gt;', '&amp;gt;'))))))" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <NetWasmSiteFile Include="@(_FuiCsRuntimeFile)">
+        <SitePath>%(_FuiCsRuntimeFile.Folder)%(_FuiCsRuntimeFile.RecursiveDir)%(_FuiCsRuntimeFile.Filename)%(_FuiCsRuntimeFile.Extension)</SitePath>
+      </NetWasmSiteFile>
+      <NetWasmSiteFile Include="@(_FuiCsHarnessFile)" SitePath="harness.js" />
+      <NetWasmSiteFile Include="$(_FuiCsSiteDirectory)harness.js.map" SitePath="harness.js.map"
+                       Condition="'$(_FuiCsHarnessSource)' != '' AND Exists('$(_FuiCsSiteDirectory)harness.js.map')" />
+      <NetWasmSiteFile Include="$(_FuiCsSiteDirectory)fui-app.js" SitePath="fui-app.js" />
+      <!-- The pages; a single-application site's default page only when the application publishes none. -->
+      <NetWasmSiteFile Include="@(_FuiCsPageFile)">
+        <SitePath>$([MSBuild]::MakeRelative('$(_FuiCsSiteDirectory)', '%(_FuiCsPageFile.FullPath)').Replace('\', '/'))</SitePath>
+        <Fallback Condition="'$(_FuiCsRouted)' != 'true' AND '$(FuiCsPage)' == ''">true</Fallback>
+      </NetWasmSiteFile>
+    </ItemGroup>
   </Target>
 
-  <!-- Publishes each route project into a staging folder, then copies its module and assets into its route's folder. -->
-  <Target Name="_FuiCsPublishRoutes" Condition="'$(_FuiCsIsApplication)' == 'true' AND '$(FuiCsWebShell)' == 'true' AND '@(FuiCsRoute)' != ''">
-    <PropertyGroup>
-      <_FuiCsPublishDir>$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))</_FuiCsPublishDir>
-      <_FuiCsRouteStaging>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'fuics-routes'))</_FuiCsRouteStaging>
-    </PropertyGroup>
+  <!-- Each route project's module and assets, served from its route's folder: a route is not a reference of this
+       project, so it is restored and built, as its own application without the shell, and its site taken from it. -->
+  <Target Name="_FuiCsRouteSiteFiles" Condition="'$(_FuiCsIsApplication)' == 'true' AND '$(FuiCsWebShell)' == 'true' AND '@(FuiCsRoute)' != ''">
     <ItemGroup>
       <_FuiCsRouteProject Include="@(FuiCsRoute->'%(FullPath)')">
         <Key>$([System.String]::Copy('%(FuiCsRoute.RoutePath)').Trim('/'))</Key>
@@ -112,32 +146,34 @@
     </ItemGroup>
     <Error Condition="'%(_FuiCsRouteProject.Key)' == ''" Text="The route %(_FuiCsRouteProject.Identity) needs a RoutePath other than /: the application's own project is the home route." />
     <Error Condition="'%(_FuiCsRouteProject.Title)' == ''" Text="The route %(_FuiCsRouteProject.Identity) needs a Title." />
-    <!-- A route is not a reference of this project, so restore it before publishing it. dotnet run publishes the site
-         with NoBuild and NetWasm's run-staging properties, which describe the site, not its routes: a route still
-         builds, and publishes its module into its own staging folder. -->
     <MSBuild Projects="@(_FuiCsRouteProject)" Targets="Restore" Properties="MSBuildRestoreSessionId=$([System.Guid]::NewGuid());Configuration=$(Configuration)" />
-    <MSBuild Projects="@(_FuiCsRouteProject)" Targets="Publish" Properties="Configuration=$(Configuration);PublishDir=$(_FuiCsRouteStaging)%(_FuiCsRouteProject.Key)/;FuiCsWebShell=false"
-             RemoveProperties="NoBuild;_NetWasmRunStaging;NetWasmBrowserPublishDir" />
-    <ItemGroup>
-      <_FuiCsRouteModuleFile Include="$(_FuiCsRouteStaging)%(_FuiCsRouteProject.Key)/browser/**/*">
-        <Key>%(_FuiCsRouteProject.Key)</Key>
-      </_FuiCsRouteModuleFile>
-      <_FuiCsRouteAssetFile Include="$(_FuiCsRouteStaging)%(_FuiCsRouteProject.Key)/assets/**/*">
-        <Key>%(_FuiCsRouteProject.Key)</Key>
-      </_FuiCsRouteAssetFile>
-    </ItemGroup>
-    <Copy SourceFiles="@(_FuiCsRouteModuleFile)" DestinationFiles="@(_FuiCsRouteModuleFile->'$(_FuiCsPublishDir)%(Key)/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(_FuiCsRouteAssetFile)" DestinationFiles="@(_FuiCsRouteAssetFile->'$(_FuiCsPublishDir)%(Key)/assets/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <MSBuild Projects="@(_FuiCsRouteProject)" Targets="Build" Properties="Configuration=$(Configuration);FuiCsWebShell=false"
+             RemoveProperties="NoBuild;NetWasmBrowserPublishDir;_NetWasmSiteBrowserPath;_NetWasmCallerRuntimeSitePath" />
   </Target>
 
-  <!-- The page at the root and in every route's folder. -->
-  <Target Name="_FuiCsWriteRoutedPages" AfterTargets="FuiCsPublishWebShell" Condition="'$(_FuiCsIsApplication)' == 'true' AND '$(FuiCsWebShell)' == 'true' AND '@(FuiCsRoute)' != ''">
+  <!-- One route's site: its browser files at the route's folder, and its assets under it. -->
+  <Target Name="_FuiCsRouteSiteFilesOfEachRoute" Outputs="%(_FuiCsRouteProject.Identity)"
+          Condition="'$(_FuiCsIsApplication)' == 'true' AND '$(FuiCsWebShell)' == 'true' AND '@(_FuiCsRouteProject)' != ''">
+    <PropertyGroup>
+      <_FuiCsRouteKey>%(_FuiCsRouteProject.Key)</_FuiCsRouteKey>
+    </PropertyGroup>
+    <MSBuild Projects="@(_FuiCsRouteProject)" Targets="NetWasmResolveSiteFiles" Properties="Configuration=$(Configuration);FuiCsWebShell=false"
+             RemoveProperties="NoBuild;NetWasmBrowserPublishDir;_NetWasmSiteBrowserPath;_NetWasmCallerRuntimeSitePath">
+      <Output TaskParameter="TargetOutputs" ItemName="_FuiCsRouteFile" />
+    </MSBuild>
     <ItemGroup>
-      <_FuiCsPageFile Include="$(_FuiCsPublishDir)index.html" Title="$(FuiCsHomeTitle)" />
-      <_FuiCsPageFile Include="@(_FuiCsRouteProject->'$(_FuiCsPublishDir)%(Key)/index.html')" />
+      <_FuiCsRouteBrowserFile Include="@(_FuiCsRouteFile)" Condition="$([System.String]::Copy('%(_FuiCsRouteFile.SitePath)').StartsWith('browser/'))" />
+      <_FuiCsRouteAssetFile Include="@(_FuiCsRouteFile)" Condition="$([System.String]::Copy('%(_FuiCsRouteFile.SitePath)').StartsWith('assets/'))" />
+      <NetWasmSiteFile Include="@(_FuiCsRouteBrowserFile)">
+        <SitePath>$(_FuiCsRouteKey)/$([System.String]::Copy('%(_FuiCsRouteBrowserFile.SitePath)').Substring(8))</SitePath>
+      </NetWasmSiteFile>
+      <NetWasmSiteFile Include="@(_FuiCsRouteAssetFile)">
+        <SitePath>$(_FuiCsRouteKey)/%(_FuiCsRouteAssetFile.SitePath)</SitePath>
+      </NetWasmSiteFile>
+      <_FuiCsRouteBrowserFile Remove="@(_FuiCsRouteBrowserFile)" />
+      <_FuiCsRouteAssetFile Remove="@(_FuiCsRouteAssetFile)" />
+      <_FuiCsRouteFile Remove="@(_FuiCsRouteFile)" />
     </ItemGroup>
-    <!-- Each page carries its route's title, which the routed harness keeps as the address changes. -->
-    <WriteLinesToFile File="%(_FuiCsPageFile.Identity)" Lines="$([MSBuild]::Escape($(_FuiCsPage.Replace('__FUICS_TITLE__', $([System.String]::Copy('%(_FuiCsPageFile.Title)').Replace('&amp;', '&amp;amp;').Replace('&lt;', '&amp;lt;').Replace('&gt;', '&amp;gt;'))))))" Overwrite="true" WriteOnlyWhenDifferent="true" />
   </Target>
 
 </Project>

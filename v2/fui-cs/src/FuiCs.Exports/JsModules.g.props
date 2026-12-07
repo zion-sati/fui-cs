@@ -7,5 +7,6 @@
     <NetWasmJavaScriptModule Include="$(FuiCsJavaScriptModulesDirectory)fui_host.mjs" Module="fui_host" />
     <NetWasmJavaScriptModule Include="$(FuiCsJavaScriptModulesDirectory)fui_fetch_host.mjs" Module="fui_fetch_host" />
     <NetWasmJavaScriptModule Include="$(FuiCsJavaScriptModulesDirectory)fui_host_buffers.mjs" Module="fui_host_buffers" />
+    <NetWasmJavaScriptModule Include="$(FuiCsJavaScriptModulesDirectory)fui_host_files.mjs" Module="fui_host_files" />
   </ItemGroup>
 </Project>

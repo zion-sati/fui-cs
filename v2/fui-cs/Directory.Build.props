@@ -6,6 +6,8 @@
     <FuiCsPublicDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'public'))</FuiCsPublicDirectory>
     <!-- Only the four package projects pack (packaging/Package.props). -->
     <IsPackable>false</IsPackable>
+    <!-- NetWasm.Browser, which FuiCs and FuiCs.Worker use for browser files: the lowest version they need. -->
+    <FuiCsNetWasmBrowserVersion>0.16.1</FuiCsNetWasmBrowserVersion>
   </PropertyGroup>
 
   <!-- The EffinDOM runtime, in its package layout: the browser bridge's dist/ in the EffinDOM repository, or the

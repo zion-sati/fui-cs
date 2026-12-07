@@ -59,6 +59,10 @@ In `DragEnter` and `DragOver`, set `e.Proposal = new DropProposal(DragDropEffect
 to accept; read the data from `e.Session.Data`. `Drop` runs on the accepting
 node, and `DragCompleted` reports the effect to the source.
 
+Files dragged in from outside the page raise their own events
+(`ExternalDragEnter`, `ExternalDragOver`, `ExternalDragLeave`,
+`ExternalDrop`); see [Browser files and external drops](./BROWSER_FILES.md#external-drops).
+
 ## Control events
 
 | Control | Event | Raised for |

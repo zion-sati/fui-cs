@@ -1,7 +1,10 @@
+using NetWasm.Browser;
+
 namespace FuiCs;
 
-// ABI members whose host functions fill caller-sized buffers, which the generator cannot project. Their browser
-// implementations live in the hand-written fui_host_buffers JSImport module.
+// ABI members the generator cannot project: host functions that fill caller-sized buffers, whose browser
+// implementations live in the hand-written fui_host_buffers JSImport module, and the browser files behind the host's
+// file ids (the fui_host_files module, and NetWasm.Browser).
 public partial interface IFuiAbi
 {
     /// <summary>Reads the persisted text state for a node and kind; false when the host has none.</summary>
@@ -24,4 +27,16 @@ public partial interface IFuiAbi
 
     /// <summary>A built node rendered into width × height RGBA pixels; empty when the host cannot render it.</summary>
     byte[] UiRenderNodeToRgba(ulong handle, uint width, uint height, float scale, float x, float y);
+
+    /// <summary>
+    /// The browser file behind a file id the host gave the app (a picked file, or a file dropped on the canvas), or
+    /// null for an id that names no file. Each call returns a new <see cref="BrowserFile"/>, which the caller disposes.
+    /// </summary>
+    BrowserFile? HostGetStoredFile(string fileId);
+
+    /// <summary>
+    /// Offers a browser file to the app's workers until the returned share is disposed; a worker receives it with
+    /// <paramref name="token"/>.
+    /// </summary>
+    IDisposable HostShareFile(BrowserFile file, out string token);
 }

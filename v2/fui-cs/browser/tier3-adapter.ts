@@ -41,6 +41,19 @@ type ArgKind = 'value' | 'utf8' | 'bytes';
 
 const BUFFER_EXPORTS = new Set(['__fui_key_buffer', '__fui_text_buffer', '__fui_text_buffer_size']);
 
+/**
+ * The harness's file callbacks fui-cs requests, each with the number of byte counts it passes before its payload; all
+ * go to the one C# export `__fui_on_file_result(requestId, status, first, second, payload)`. The read and worker-process
+ * callbacks are never called: fui-cs reads through NetWasm.Browser's `BrowserFile` and processes files in its own workers.
+ */
+const FILE_RESULT_EXPORTS: Readonly<Partial<Record<string, number>>> = {
+  __fui_on_file_pick_result: 0,
+  __fui_on_file_save_result: 1,
+  __fui_on_file_writer_created: 0,
+  __fui_on_file_write_result: 2,
+  __fui_on_file_finish_result: 1,
+};
+
 /** Harness exports whose (pointer, length) pairs fui-cs receives as strings or byte arrays. */
 const POINTER_EXPORTS: Readonly<Partial<Record<string, readonly ArgKind[]>>> = {
   __fui_debug_key_event: ['value', 'utf8', 'value'],
@@ -185,6 +198,15 @@ function decodeHostEventArguments(memory: AppMemory, types: readonly HostService
   return decoded;
 }
 
+/** A harness file callback as a call of `__fui_on_file_result`: byte counts arrive as bigints, the payload as (pointer, length). */
+function fileResultExport(memory: AppMemory, fileResult: ExportFunction, counts: number): ExportFunction {
+  return (requestId: unknown, status: unknown, ...rest: unknown[]) => {
+    const first = counts > 0 ? Number(rest[0]) : 0;
+    const second = counts > 1 ? Number(rest[1]) : 0;
+    fileResult(requestId, status, first, second, memory.readBytes(Number(rest[counts]), Number(rest[counts + 1])));
+  };
+}
+
 function adaptExport(
   memory: AppMemory,
   name: string,
@@ -215,8 +237,14 @@ function adaptExports(
     __fui_text_buffer_size: () => memory.textBufferSize,
   };
   const missing: string[] = [];
+  const fileResult = appFunction(app, '__fui_on_file_result');
   for (const [name, fallback] of Object.entries(REQUIRED_EXPORT_DEFAULTS)) {
     if (BUFFER_EXPORTS.has(name)) continue;
+    const fileCounts = FILE_RESULT_EXPORTS[name];
+    if (fileResult !== undefined && fileCounts !== undefined) {
+      exports[name] = fileResultExport(memory, fileResult, fileCounts);
+      continue;
+    }
     const target = appFunction(app, name);
     if (target === undefined) {
       missing.push(name);
@@ -265,14 +293,21 @@ export interface NetWasmAppOptions {
 /** The managed harness `instantiateApp` hook for a fui-cs NetWasm JsModule. */
 export function createNetWasmAppInstantiator(openApp: OpenNetWasmApp, options: NetWasmAppOptions = {}): WasmAppInstantiator {
   const hostEventArgs = new Map(listHostEventMethods(options.hostEvents).map((method) => [method.exportName, method.args] as const));
-  return async (_module, imports) => {
+  return async (_module, imports, host) => {
     const memory = new AppMemory();
-    const bridge: FuiCsTier3Bridge = { memory, imports };
+    const bridge: FuiCsTier3Bridge = { memory, imports, host };
     installTier3Bridge(bridge);
     const app = await openApp();
-    installNetWasmWorkers(imports, memory, (workerId, kind, text) => {
-      appFunction(app, '__fui_on_worker_message')?.(workerId, kind, text);
-    });
+    installNetWasmWorkers(
+      imports,
+      memory,
+      (workerId, kind, text) => {
+        appFunction(app, '__fui_on_worker_message')?.(workerId, kind, text);
+      },
+      (workerId, bytes) => {
+        appFunction(app, '__fui_on_worker_chunk')?.(workerId, bytes);
+      },
+    );
     const exports = adaptExports(app, memory, hostEventArgs);
     exports.__disposeApp = closingDispose(app, bridge, appFunction(app, '__disposeApp'));
     const instance: unknown = { exports };

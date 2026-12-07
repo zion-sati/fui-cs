@@ -5,7 +5,7 @@
   <Import Project="..\..\packaging\Package.props" />
 
   <PropertyGroup>
-    <TargetFrameworks>netwasm0.1;net11.0</TargetFrameworks>
+    <TargetFrameworks>net10.0-netwasm;net11.0</TargetFrameworks>
     <OutputType>Library</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -16,6 +16,11 @@
     <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
     <FuiCsPackageKind>worker</FuiCsPackageKind>
   </PropertyGroup>
+
+  <!-- A job receives the page's file as NetWasm.Browser's BrowserFile (WorkerFile). -->
+  <ItemGroup>
+    <PackageReference Include="NetWasm.Browser" Version="$(FuiCsNetWasmBrowserVersion)" />
+  </ItemGroup>
 
   <!-- What the FuiCs.Worker package adds beside the library: the worker targets and their source; the worker's
        JSImport module is staged when it packs (build-support/FuiCs.Packaging.targets). -->

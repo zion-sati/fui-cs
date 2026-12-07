@@ -11,7 +11,7 @@
 
        in its root namespace, or the class FuiWorkerType names. -->
   <PropertyGroup>
-    <_FuiCsIsWorker Condition="'$(TargetFramework)' == 'netwasm0.1' AND '$(NetWasmJavaScriptHosts)' == 'worker' AND '$(IsTestProject)' != 'true'">true</_FuiCsIsWorker>
+    <_FuiCsIsWorker Condition="'$(TargetFramework)' == 'net10.0-netwasm' AND '$(NetWasmJavaScriptHosts)' == 'worker' AND '$(IsTestProject)' != 'true'">true</_FuiCsIsWorker>
     <!-- The prebuilt worker JSImport module: the package's js/ folder, or build/worker-imports/ in the repository. -->
     <FuiCsWorkerJavaScriptModulesDirectory Condition="'$(FuiCsWorkerJavaScriptModulesDirectory)' == ''">$(MSBuildThisFileDirectory)js/</FuiCsWorkerJavaScriptModulesDirectory>
   </PropertyGroup>

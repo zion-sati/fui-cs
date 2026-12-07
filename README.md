@@ -9,8 +9,11 @@ FUI-CS builds EffinDOM applications in C#. An application is a tree of retained
 nodes and controls (layout boxes, text, images, buttons, toggles, sliders,
 dropdowns, combo boxes, text inputs, dialogs, menus, popups, tooltips, virtual
 lists, custom drawing and bitmaps) with C# events, a theme and fluent
-builders. It compiles to WebAssembly with [NetWasm](https://github.com/zion-sati/NetWasm)
-as a `JsModule` and drives the EffinDOM UI runtime in the browser.
+builders. It opens, saves and writes browser files, accepts files dropped
+from the desktop, and hands large files to workers a chunk at a time
+([Browser files](docs/v2/fui-cs/BROWSER_FILES.md)). It compiles to
+WebAssembly with [NetWasm](https://github.com/zion-sati/NetWasm) as a
+`JsModule` and drives the EffinDOM UI runtime in the browser.
 
 ```csharp
 using FuiCs;

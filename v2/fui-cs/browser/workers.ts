@@ -35,6 +35,9 @@ interface RunningWorker {
 
 export type DeliverWorkerMessage = (workerId: number, kind: number, text: string) => void;
 
+/** Delivers a chunk of a job's output (`WorkerFile.WriteChunk`), through the app's `__fui_on_worker_chunk` export. */
+export type DeliverWorkerChunk = (workerId: number, bytes: Uint8Array) => void;
+
 function describeError(error: unknown): string {
   if (error instanceof Error) {
     return error.message;
@@ -72,6 +75,7 @@ export function installNetWasmWorkers(
   imports: WebAssembly.Imports,
   memory: AppMemory,
   deliver: DeliverWorkerMessage,
+  deliverChunk: DeliverWorkerChunk,
 ): void {
   const running = new Map<number, RunningWorker>();
 
@@ -88,10 +92,14 @@ export function installNetWasmWorkers(
   function handleNotification(workerId: number, notification: WorkerNotification): void {
     const worker = running.get(workerId);
     const value = notification.arguments[0];
-    if (worker === undefined || worker.cancelled || notification.operation !== 'progress') {
+    if (worker === undefined || worker.cancelled) {
       return;
     }
-    deliver(workerId, WorkerMessageKind.Progress, typeof value === 'string' ? value : '');
+    if (notification.operation === 'progress') {
+      deliver(workerId, WorkerMessageKind.Progress, typeof value === 'string' ? value : '');
+    } else if (notification.operation === 'chunk' && value instanceof Uint8Array) {
+      deliverChunk(workerId, value);
+    }
   }
 
   async function start(workerId: number, path: string, entryName: string, input: string): Promise<void> {

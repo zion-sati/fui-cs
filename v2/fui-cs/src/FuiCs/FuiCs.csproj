@@ -3,7 +3,7 @@
   <Import Project="..\..\packaging\Package.props" />
 
   <PropertyGroup>
-    <TargetFrameworks>netwasm0.1;net11.0</TargetFrameworks>
+    <TargetFrameworks>net10.0-netwasm;net11.0</TargetFrameworks>
     <OutputType>Library</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -13,6 +13,11 @@
     <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
     <FuiCsPackageKind>sdk</FuiCsPackageKind>
   </PropertyGroup>
+
+  <!-- Browser files (Files, external drops) are NetWasm.Browser's BrowserFile. -->
+  <ItemGroup>
+    <PackageReference Include="NetWasm.Browser" Version="$(FuiCsNetWasmBrowserVersion)" />
+  </ItemGroup>
 
   <!-- What the FuiCs package adds beside the library: the application targets and their sources, and the runtime package
        it publishes with, which packing references as a project so the package depends on it. The JSImport page modules

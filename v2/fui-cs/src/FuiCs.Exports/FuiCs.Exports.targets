@@ -22,7 +22,7 @@
   <!-- A worker project (NetWasmJavaScriptHosts=worker) is not an application: FuiCs.Worker.Exports.targets gives it
        the worker exports and entry. -->
   <PropertyGroup>
-    <_FuiCsIsApplication Condition="'$(TargetFramework)' == 'netwasm0.1' AND '$(NetWasmRawWasm)' == 'true' AND '$(IsTestProject)' != 'true' AND '$(NetWasmJavaScriptHosts)' != 'worker'">true</_FuiCsIsApplication>
+    <_FuiCsIsApplication Condition="'$(TargetFramework)' == 'net10.0-netwasm' AND '$(NetWasmRawWasm)' == 'true' AND '$(IsTestProject)' != 'true' AND '$(NetWasmJavaScriptHosts)' != 'worker'">true</_FuiCsIsApplication>
     <!-- The prebuilt JSImport page modules: the package's js/ folder, or build/imports/ in the repository. -->
     <FuiCsJavaScriptModulesDirectory Condition="'$(FuiCsJavaScriptModulesDirectory)' == ''">$(MSBuildThisFileDirectory)js/</FuiCsJavaScriptModulesDirectory>
   </PropertyGroup>

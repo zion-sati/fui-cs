@@ -19,6 +19,7 @@ Fluent members: [`WorkerExtensions`](WorkerExtensions.md).
 
 ## Events
 
+- `ChunkReceived`: Raised for each chunk of output the job writes with `WorkerFile.WriteChunk`, in order, until the worker finishes or is cancelled; [`FileWorkerProcessRequest`](FileWorkerProcessRequest.md) handles it.
 - `Completed`: Raised when the worker finishes.
 - `Error`: Raised when the worker fails, including a cancelled worker that reports how it stopped.
 - `Progress`: Raised for each progress report, until the worker finishes or is cancelled.

@@ -1,6 +1,6 @@
 /**
- * The JSImport module a fui-cs worker project runs inside its Web Worker. It sends the running job's progress to the
- * page as worker-client notifications and runs the job's fetches; the job's result and failure travel as the
+ * The JSImport module a fui-cs worker project runs inside its Web Worker. It sends the running job's progress and
+ * output chunks to the page as worker-client notifications and runs the job's fetches; the job's result and failure travel as the
  * `__fui_worker_run` export's own result, and the page cancels the job through the `__fui_worker_cancel` export.
  */
 type Notify = (operation: string, values: readonly unknown[]) => void;
@@ -38,6 +38,10 @@ export function createWorkerImports(notify: Notify): Record<string, (...args: ne
   return {
     notify(operation: string, text: string): void {
       notify(operation, [text]);
+    },
+    notifyBytes(operation: string, bytes: Uint8Array): void {
+      // A copy of its own: the marshalled bytes may be a view the worker's runtime reuses.
+      notify(operation, [bytes.slice()]);
     },
     fetch: sendFetch,
     abortFetch(requestId: number): void {

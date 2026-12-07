@@ -60,16 +60,36 @@
     <NetWasmJavaScriptModule Include="@(FuiCsHostServices->'$(_FuiCsHostModuleDirectory)$(_FuiCsHostModuleName).mjs')" Module="$(_FuiCsHostModuleName)" />
   </ItemGroup>
 
-  <Target Name="FuiCsGenerateHost" AfterTargets="FuiCsJavaScript" BeforeTargets="BeforeBuild" Condition="'$(DesignTimeBuild)' != 'true' AND '@(FuiCsHostServices)@(FuiCsHostEvents)' != ''">
-    <PropertyGroup>
-      <_FuiCsHostTools>$(MSBuildThisFileDirectory)build/hostgen/</_FuiCsHostTools>
-    </PropertyGroup>
+  <!-- Generation runs when a definition, a file beside one, the generator tools, the runtime the module bundles, or a
+       generated file changed or is missing. A check of the generated files (FuiCsCheckGenerated) always runs. -->
+  <PropertyGroup>
+    <_FuiCsHostTools>$(MSBuildThisFileDirectory)build/hostgen/</_FuiCsHostTools>
+    <_FuiCsHostStamp>$(IntermediateOutputPath)fuics-host.stamp</_FuiCsHostStamp>
+    <_FuiCsHostStamp Condition="'$(FuiCsCheckGenerated)' == 'true'">$(IntermediateOutputPath)fuics-host.check</_FuiCsHostStamp>
+  </PropertyGroup>
+
+  <Target Name="_FuiCsResolveHostInputs">
+    <ItemGroup>
+      <_FuiCsHostDefinitionDirectory Include="@(FuiCsHostServices->'%(RootDir)%(Directory)');@(FuiCsHostEvents->'%(RootDir)%(Directory)')" />
+      <_FuiCsHostInput Include="%(_FuiCsHostDefinitionDirectory.Identity)*.ts" />
+      <_FuiCsHostInput Include="$(_FuiCsHostTools)*.mjs;$(MSBuildThisFileDirectory)../browser-bridge/src/**/*.ts" />
+      <_FuiCsHostInput Include="@(FuiCsHostServices->'%(CSharp)');@(FuiCsHostServices->'%(Module)');@(FuiCsHostEvents->'%(CSharp)')" />
+      <_FuiCsHostInput Include="@(FuiCsHostServices->'$(_FuiCsHostModuleDirectory)$(_FuiCsHostModuleName).mjs')" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="FuiCsGenerateHost" AfterTargets="FuiCsJavaScript" BeforeTargets="BeforeBuild" DependsOnTargets="_FuiCsResolveHostInputs"
+          Inputs="@(_FuiCsHostInput)" Outputs="$(_FuiCsHostStamp)"
+          Condition="'$(DesignTimeBuild)' != 'true' AND '@(FuiCsHostServices)@(FuiCsHostEvents)' != ''">
     <Exec Condition="'@(FuiCsHostServices)' != ''" WorkingDirectory="$(MSBuildProjectDirectory)"
           Command="node &quot;$(_FuiCsHostTools)generate-host-services.mjs&quot; &quot;%(FuiCsHostServices.Identity)&quot; %(FuiCsHostServices.Definition) &quot;%(FuiCsHostServices.CSharp)&quot; &quot;%(FuiCsHostServices.Module)&quot; --namespace $(RootNamespace) --target $(_FuiCsHostTarget)$(_FuiCsHostCheckFlag)" />
     <Exec Condition="'@(FuiCsHostEvents)' != ''" WorkingDirectory="$(MSBuildProjectDirectory)"
           Command="node &quot;$(_FuiCsHostTools)generate-host-events.mjs&quot; &quot;%(FuiCsHostEvents.Identity)&quot; %(FuiCsHostEvents.Definition) &quot;%(FuiCsHostEvents.CSharp)&quot; --namespace $(RootNamespace)$(_FuiCsHostCheckFlag)" />
     <Exec Condition="'@(FuiCsHostServices)' != ''" WorkingDirectory="$(MSBuildProjectDirectory)"
           Command="npx --no-install esbuild &quot;%(FuiCsHostServices.Module)&quot; --bundle --format=esm --platform=browser --target=es2022 --log-level=warning $(_FuiCsRuntimeAlias) --outfile=&quot;$(_FuiCsHostModuleDirectory)$(_FuiCsHostModuleName).mjs&quot;" />
+    <!-- The stamp is written before the build makes the intermediate folder, which a project not built yet lacks. -->
+    <MakeDir Condition="'$(FuiCsCheckGenerated)' != 'true'" Directories="$([System.IO.Path]::GetDirectoryName('$(_FuiCsHostStamp)'))" />
+    <Touch Condition="'$(FuiCsCheckGenerated)' != 'true'" Files="$(_FuiCsHostStamp)" AlwaysCreate="true" />
   </Target>
 
 </Project>

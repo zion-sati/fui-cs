@@ -73,6 +73,12 @@ public sealed class Worker : IDisposable
     /// <summary>Raised when the worker fails, including a cancelled worker that reports how it stopped.</summary>
     public event Action<WorkerErrorEventArgs>? Error;
 
+    /// <summary>
+    /// Raised for each chunk of output the job writes with <c>WorkerFile.WriteChunk</c>, in order, until the worker
+    /// finishes or is cancelled; <see cref="FileWorkerProcessRequest"/> handles it.
+    /// </summary>
+    internal event Action<byte[]>? ChunkReceived;
+
     /// <summary>Starts the worker with <paramref name="input"/>; an input over 1 MiB of UTF-8 raises <see cref="Error"/>.</summary>
     /// <exception cref="InvalidOperationException">The worker was already started: a worker runs one input.</exception>
     /// <exception cref="ObjectDisposedException">The worker was disposed.</exception>
@@ -139,6 +145,7 @@ public sealed class Worker : IDisposable
         }
         installed = true;
         HostEvents.WorkerMessage = HandleMessage;
+        HostEvents.WorkerChunk = HandleChunk;
         Application.Unmounting += DisposeAll;
     }
 
@@ -159,6 +166,14 @@ public sealed class Worker : IDisposable
             default:
                 worker.DispatchError(text);
                 break;
+        }
+    }
+
+    private static void HandleChunk(uint workerId, byte[] bytes)
+    {
+        if (Active.TryGetValue(workerId, out var worker) && !worker.cancelRequested)
+        {
+            worker.ChunkReceived?.Invoke(bytes);
         }
     }
 
@@ -202,6 +217,7 @@ public sealed class Worker : IDisposable
         Progress = null;
         Completed = null;
         Error = null;
+        ChunkReceived = null;
         Active.Remove(workerId);
     }
 }

@@ -490,7 +490,7 @@ runtime:
   <PropertyGroup>
     <OutputType>JsModule</OutputType>
     <NetWasmJavaScriptHosts>worker</NetWasmJavaScriptHosts>
-    <TargetFramework>netwasm0.1</TargetFramework>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\FuiCs.Worker\FuiCs.Worker.csproj" />

@@ -1,7 +1,17 @@
+using NetWasm.Browser;
+
 namespace FuiCs.Testing;
 
 public partial class RecordingFuiAbi
 {
+    private uint nextFileShare = 1;
+
+    /// <summary>The browser files <see cref="HostGetStoredFile"/> answers with, by file id.</summary>
+    public Dictionary<string, BrowserFile> StoredFiles { get; } = [];
+
+    /// <summary>The tokens of the file shares <see cref="HostShareFile"/> made that are not disposed yet.</summary>
+    public HashSet<string> ActiveFileShares { get; } = [];
+
     /// <inheritdoc/>
     public virtual bool HostTryCopyPersistedState(string nodeId, string kind, out uint version, out string payload)
     {
@@ -44,5 +54,28 @@ public partial class RecordingFuiAbi
     {
         Calls.Add(new AbiCall("fui_render_node_to_rgba", [handle, width, height, scale, x, y]));
         return [];
+    }
+
+    /// <inheritdoc/>
+    public virtual BrowserFile? HostGetStoredFile(string fileId)
+    {
+        Calls.Add(new AbiCall("fui_get_stored_file", [fileId]));
+        return StoredFiles.GetValueOrDefault(fileId);
+    }
+
+    /// <inheritdoc/>
+    public virtual IDisposable HostShareFile(BrowserFile file, out string token)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        var shareToken = "file-share-" + nextFileShare++;
+        Calls.Add(new AbiCall("fui_share_file", [file.Name, shareToken]));
+        ActiveFileShares.Add(shareToken);
+        token = shareToken;
+        return new RecordedFileShare(ActiveFileShares, shareToken);
+    }
+
+    private sealed class RecordedFileShare(HashSet<string> active, string token) : IDisposable
+    {
+        public void Dispose() => active.Remove(token);
     }
 }

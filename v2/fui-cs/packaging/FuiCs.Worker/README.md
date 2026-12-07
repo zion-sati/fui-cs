@@ -12,6 +12,9 @@ public static class FuiWorker
 }
 ```
 
+A job that processes a page's file receives it with `WorkerFile.ReceiveAsync`,
+reads it as a stream and sends its output back with `WriteChunk`.
+
 Docs: <https://github.com/zion-sati/fui-cs/blob/main/docs/v2/fui-cs/HOST_SERVICES_AND_WORKERS.md>
 
 License: AGPL-3.0-only, or the commercial terms in the repository's

@@ -11,7 +11,40 @@ namespace FuiCs.Demo.AdvancedControlsWorker;
 public static class FuiWorker
 {
     public static void Register(WorkerEntries entries) => entries
+        .Add("fileProcessorWorker", ProcessFile)
         .Add("largestPrimeCalculatorWorker", input => new LargestPrimeCalculatorJob().Start(input));
+
+    /// <summary>
+    /// Copies the page's file: reads it a chunk at a time, writes each chunk back to the page, hashes the bytes with
+    /// djb2 and reports the bytes read; completes with the hash, the algorithm and the byte count as JSON. A cancel
+    /// takes effect between chunks.
+    /// </summary>
+    private static async Task ProcessFile(string input)
+    {
+        using var file = await WorkerFile.ReceiveAsync(input);
+        await using var stream = file.File.OpenReadStream();
+        var buffer = new byte[file.ChunkBytes];
+        var offset = 0L;
+        var hash = 5381u;
+        int read;
+        while ((read = await stream.ReadAsync(buffer)) > 0)
+        {
+            if (WorkerRuntime.IsCancelled)
+            {
+                WorkerRuntime.Fail("cancelled");
+                return;
+            }
+            var chunk = buffer.AsSpan(0, read);
+            foreach (var value in chunk)
+            {
+                hash = (hash << 5) + hash + value;
+            }
+            file.WriteChunk(chunk);
+            offset += read;
+            WorkerRuntime.ReportProgress(offset.ToString(CultureInfo.InvariantCulture));
+        }
+        WorkerRuntime.Complete(string.Create(CultureInfo.InvariantCulture, $"{{\"hash\":{hash},\"algo\":\"djb2\",\"bytes\":{offset}}}"));
+    }
 
     /// <summary>
     /// Searches for primes for five seconds, reporting the elapsed percentage and yielding once a second; a cancel takes

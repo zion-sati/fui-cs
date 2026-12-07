@@ -3,7 +3,9 @@
 The C# SDK for EffinDOM: retained nodes and controls (layout, text, images,
 buttons, toggles, sliders, dropdowns, combo boxes, text inputs, dialogs, menus,
 popups, tooltips, virtual lists, custom drawing and bitmaps) with C# events, a
-theme and fluent builders. Applications compile to WebAssembly with NetWasm as
+theme and fluent builders. Pages open, save and write browser files (NetWasm.Browser's
+`BrowserFile`), accept files dropped from the desktop, and hand large files to
+workers a chunk at a time. Applications compile to WebAssembly with NetWasm as
 a `JsModule` and run on the EffinDOM UI runtime in the browser.
 
 Create an application from the templates:

@@ -24,6 +24,7 @@ internal static class TestRuntime
         FetchRegistry.Reset();
         FrameScheduler.Reset();
         EventRouter.Reset();
+        ExternalDropManager.Reset();
         HostEvents.Reset();
         abi.Calls.Clear();
         return abi;

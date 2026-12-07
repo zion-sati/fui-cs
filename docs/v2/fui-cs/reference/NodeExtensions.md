@@ -7,6 +7,7 @@ Fluent configuration for every node. Each member sets the property or subscribes
 ## Methods
 
 - `AllowDrop(bool)`: Sets [`Node.AllowDrop`](Node.md).
+- `AllowExternalDrop(bool)`: Sets [`Node.AllowExternalDrop`](Node.md).
 - `Cursor(CursorStyle)`: Sets [`Node.Cursor`](Node.md).
 - `DragAllowedEffects(DragDropEffects)`: Makes the node a drag source allowing `effects`.
 - `DragData(Func<DragDataObject>)`: Makes the node a drag source whose data `provider` creates when a drag starts.
@@ -19,6 +20,10 @@ Fluent configuration for every node. Each member sets the property or subscribes
 - `OnDragLeave(Action<DragEventArgs>)`: Adds a handler to [`Node.DragLeave`](Node.md).
 - `OnDragOver(Action<DragEventArgs>)`: Adds a handler to [`Node.DragOver`](Node.md).
 - `OnDrop(Action<DragEventArgs>)`: Adds a handler to [`Node.Drop`](Node.md).
+- `OnExternalDragEnter(Action<ExternalDropEventArgs>)`: Adds a handler to [`Node.ExternalDragEnter`](Node.md).
+- `OnExternalDragLeave(Action<ExternalDropEventArgs>)`: Adds a handler to [`Node.ExternalDragLeave`](Node.md).
+- `OnExternalDragOver(Action<ExternalDropEventArgs>)`: Adds a handler to [`Node.ExternalDragOver`](Node.md).
+- `OnExternalDrop(Action<ExternalDropEventArgs>)`: Adds a handler to [`Node.ExternalDrop`](Node.md).
 - `OnFocusChanged(Action<FocusChangedEventArgs>)`: Adds a handler to [`Node.FocusChanged`](Node.md).
 - `OnKeyDown(Action<KeyEventArgs>)`: Adds a handler to [`Node.KeyDown`](Node.md).
 - `OnKeyUp(Action<KeyEventArgs>)`: Adds a handler to [`Node.KeyUp`](Node.md).

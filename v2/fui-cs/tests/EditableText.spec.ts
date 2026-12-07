@@ -54,8 +54,8 @@ async function chooseFromMenu(page: Page, nodeId: string, fx: number, item: stri
 /** The focused input's whole text, read by selecting and copying it (an empty selection leaves the clipboard as it was). */
 async function copiedText(page: Page): Promise<string> {
   await page.evaluate(async () => { await navigator.clipboard.writeText('<unchanged>'); });
-  await page.keyboard.press('Control+A');
-  await page.keyboard.press('Control+C');
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.press('ControlOrMeta+C');
   await nextFrames(page);
   return await page.evaluate(async () => await navigator.clipboard.readText());
 }
@@ -135,7 +135,7 @@ test.describe('Composite editor keys', () => {
     await page.keyboard.press('ArrowLeft');
     await page.keyboard.type('r');
     await expect.poll(async () => await labelOf(page, 'combo-readout')).toBe('Text: "paris" • Selected: Paris (8) • Filtered: 1');
-    await page.keyboard.press('Control+A');
+    await page.keyboard.press('ControlOrMeta+A');
     await page.keyboard.type('Pari');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');

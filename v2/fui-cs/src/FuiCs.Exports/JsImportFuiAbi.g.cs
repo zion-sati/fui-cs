@@ -29,6 +29,14 @@ internal sealed partial class JsImportFuiAbi : IFuiAbi
     public bool HostCutFocusedTextSelection() => HostImports.HostCutFocusedTextSelection();
     public bool HostCutTextSelectionSnapshot(ulong handle) => HostImports.HostCutTextSelectionSnapshot(handle);
     public bool HostDeleteFocusedTextRange(uint start, uint end) => HostImports.HostDeleteFocusedTextRange(start, end);
+    public uint HostFileCapabilities() => HostImports.HostFileCapabilities();
+    public void HostFileCreateWriter(uint requestId, string suggestedName, string mimeType, string fileExtension) => HostImports.HostFileCreateWriter(requestId, suggestedName, mimeType, fileExtension);
+    public void HostFilePick(uint requestId, string accept, bool multiple) => HostImports.HostFilePick(requestId, accept, multiple);
+    public void HostFileSaveBytes(uint requestId, string suggestedName, string mimeType, string fileExtension, ReadOnlySpan<byte> bytes) => HostImports.HostFileSaveBytes(requestId, suggestedName, mimeType, fileExtension, bytes);
+    public void HostFileSaveText(uint requestId, string suggestedName, string mimeType, string fileExtension, string text) => HostImports.HostFileSaveText(requestId, suggestedName, mimeType, fileExtension, text);
+    public void HostFileWriterFinish(uint requestId, string writerId) => HostImports.HostFileWriterFinish(requestId, writerId);
+    public void HostFileWriterWriteBytes(uint requestId, string writerId, ReadOnlySpan<byte> bytes) => HostImports.HostFileWriterWriteBytes(requestId, writerId, bytes);
+    public void HostFileWriterWriteText(uint requestId, string writerId, string text) => HostImports.HostFileWriterWriteText(requestId, writerId, text);
     public void HostFreezeTextSelectionSnapshot(ulong handle) => HostImports.HostFreezeTextSelectionSnapshot(handle);
     public uint HostGetAccentColor() => HostImports.HostGetAccentColor();
     public float HostGetDevicePixelRatio() => HostImports.HostGetDevicePixelRatio();
@@ -613,6 +621,30 @@ internal static partial class HostImports
 
     [JSImport("fui_delete_focused_text_range", "fui_host")]
     internal static extern bool HostDeleteFocusedTextRange(uint start, uint end);
+
+    [JSImport("fui_file_capabilities", "fui_host")]
+    internal static extern uint HostFileCapabilities();
+
+    [JSImport("fui_file_create_writer", "fui_host")]
+    internal static extern void HostFileCreateWriter(uint requestId, string suggestedName, string mimeType, string fileExtension);
+
+    [JSImport("fui_file_pick", "fui_host")]
+    internal static extern void HostFilePick(uint requestId, string accept, bool multiple);
+
+    [JSImport("fui_file_save_bytes", "fui_host")]
+    internal static extern void HostFileSaveBytes(uint requestId, string suggestedName, string mimeType, string fileExtension, ReadOnlySpan<byte> bytes);
+
+    [JSImport("fui_file_save_text", "fui_host")]
+    internal static extern void HostFileSaveText(uint requestId, string suggestedName, string mimeType, string fileExtension, string text);
+
+    [JSImport("fui_file_writer_finish", "fui_host")]
+    internal static extern void HostFileWriterFinish(uint requestId, string writerId);
+
+    [JSImport("fui_file_writer_write_bytes", "fui_host")]
+    internal static extern void HostFileWriterWriteBytes(uint requestId, string writerId, ReadOnlySpan<byte> bytes);
+
+    [JSImport("fui_file_writer_write_text", "fui_host")]
+    internal static extern void HostFileWriterWriteText(uint requestId, string writerId, string text);
 
     [JSImport("fui_freeze_text_selection_snapshot", "fui_host")]
     internal static extern void HostFreezeTextSelectionSnapshot(ulong handle);

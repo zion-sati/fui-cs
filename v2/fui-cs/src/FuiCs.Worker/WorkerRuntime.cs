@@ -1,3 +1,5 @@
+using NetWasm.Browser;
+
 namespace FuiCs.Workers;
 
 /// <summary>
@@ -116,4 +118,10 @@ public interface IWorkerHost
 
     /// <summary>Aborts the fetch <paramref name="requestId"/>, whose task then faults.</summary>
     void CancelFetch(uint requestId);
+
+    /// <summary>Receives the browser file the page shared under <paramref name="token"/>.</summary>
+    Task<BrowserFile> ReceiveFileAsync(string token, CancellationToken cancellationToken);
+
+    /// <summary>Sends a chunk of the job's output to the page.</summary>
+    void WriteChunk(byte[] bytes);
 }

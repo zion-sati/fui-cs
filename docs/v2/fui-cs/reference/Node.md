@@ -9,6 +9,7 @@ Fluent members: [`NodeExtensions`](NodeExtensions.md).
 ## Properties
 
 - `AllowDrop`: Whether drags can drop on this node. Subscribing to a drop event turns it on.
+- `AllowExternalDrop`: Whether files, text and links dragged in from outside the page can drop on this node or its descendants. Subscribing to an external drop event turns it on.
 - `Children`: The node's children in order.
 - `Cursor`: The pointer's cursor over the node.
 - `DebugIsAbsolutelyPositioned`: For layout diagnostics: whether the node is taken out of its parent's flow.
@@ -107,6 +108,10 @@ Fluent members: [`NodeExtensions`](NodeExtensions.md).
 - `DragLeave`: Raised when a drag leaves the node.
 - `DragOver`: A drag moved over this drop target; handlers set [`DragEventArgs.Proposal`](DragEventArgs.md) to accept it.
 - `Drop`: Raised when a drag drops on the node.
+- `ExternalDragEnter`: An external drag entered this drop target; handlers set [`ExternalDropEventArgs.Proposal`](ExternalDropEventArgs.md) to accept it.
+- `ExternalDragLeave`: Raised when an external drag leaves the node, and after a drop on it.
+- `ExternalDragOver`: An external drag moved over this drop target; handlers set [`ExternalDropEventArgs.Proposal`](ExternalDropEventArgs.md) to accept it.
+- `ExternalDrop`: Raised when an external drag the node accepted drops on it; each file item's [`ExternalDropItemInfo.OpenFile`](ExternalDropItemInfo.md) gives its file.
 - `FocusChanged`: Raised when the node gains or loses keyboard focus.
 - `KeyDown`: Raised when a key goes down while the node has focus.
 - `KeyUp`: Raised when a key goes up while the node has focus.

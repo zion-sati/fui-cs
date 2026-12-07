@@ -25,6 +25,7 @@
     <_FuiCsNodePackages Include="$(FuiCsRoot)" />
     <_FuiCsNodePackages Include="$(FuiCsRepositoryRoot)" Condition="'$(FuiCsRuntimeFromSource)' != 'true' AND Exists('$(FuiCsRepositoryRoot)package-lock.json')" />
 
+    <_FuiCsAbiToolInput Include="$(FuiCsRepositoryRoot)v2/abi/**/*.ts" />
     <!-- The ABI generator reads the C headers and the SDK's C# for the ABI methods it uses. -->
     <_FuiCsAbiInput Include="$(FuiCsRepositoryRoot)v2/abi/**/*.ts;$(FuiCsRepositoryRoot)v2/core/include/effindom.h;$(FuiCsRepositoryRoot)v2/ui/include/effindom_ui.h" />
     <_FuiCsAbiInput Include="$(FuiCsRoot)src/**/*.cs;$(FuiCsRoot)browser-app/**/*.cs" Exclude="$(FuiCsRoot)**/obj/**;$(FuiCsRoot)**/bin/**;$(FuiCsRoot)**/*.g.cs" />
@@ -33,7 +34,7 @@
     <_FuiCsHostTool Include="generate-host-services;generate-host-events" />
 
     <_FuiCsModuleInput Include="$(FuiCsRoot)browser/imports/**/*.ts;$(FuiCsRoot)browser/worker/**/*.ts" />
-    <_FuiCsPageModule Include="$(FuiCsRoot)browser/imports/generated/effindom_v2_ui.ts;$(FuiCsRoot)browser/imports/generated/fui_host.ts;$(FuiCsRoot)browser/imports/generated/fui_fetch_host.ts;$(FuiCsRoot)browser/imports/fui_host_buffers.ts" />
+    <_FuiCsPageModule Include="$(FuiCsRoot)browser/imports/generated/effindom_v2_ui.ts;$(FuiCsRoot)browser/imports/generated/fui_host.ts;$(FuiCsRoot)browser/imports/generated/fui_fetch_host.ts;$(FuiCsRoot)browser/imports/fui_host_buffers.ts;$(FuiCsRoot)browser/imports/fui_host_files.ts" />
   </ItemGroup>
 
   <Target Name="Build" DependsOnTargets="FuiCsRestoreNodePackages;FuiCsGenerateAbi;FuiCsBundleHostTools;FuiCsBundleModules" />
@@ -45,14 +46,20 @@
     <Error Condition="'$(_FuiCsNpmExitCode)' != '0'" Text="Building fui-cs needs Node 24 and npm on the PATH (https://nodejs.org); applications built with the FuiCs packages need neither." />
   </Target>
 
-  <!-- npm ci when a package lock is newer than the packages it installed. -->
-  <Target Name="FuiCsRestoreNodePackages" DependsOnTargets="FuiCsCheckNode" Inputs="%(_FuiCsNodePackages.FullPath)package.json;%(_FuiCsNodePackages.FullPath)package-lock.json" Outputs="%(_FuiCsNodePackages.FullPath)node_modules/.package-lock.json">
+  <!-- npm ci when a package lock is newer than the packages it installed. Node is checked only then: an up-to-date
+       build does not start npm. -->
+  <Target Name="FuiCsRestoreNodePackages" Inputs="%(_FuiCsNodePackages.FullPath)package.json;%(_FuiCsNodePackages.FullPath)package-lock.json" Outputs="%(_FuiCsNodePackages.FullPath)node_modules/.package-lock.json">
+    <CallTarget Targets="FuiCsCheckNode" />
     <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="%(_FuiCsNodePackages.FullPath)" />
   </Target>
 
-  <!-- The C# ABI bindings, the JSImport shims and the module list, from the C headers and the SDK's uses. -->
-  <Target Name="FuiCsGenerateAbi" Inputs="@(_FuiCsAbiInput)" Outputs="$(FuiCsBuildDir)abi.stamp">
+  <!-- The ABI generator, bundled when its TypeScript changes rather than on every edit of a C# file it reads. -->
+  <Target Name="FuiCsBundleAbiGenerator" Inputs="@(_FuiCsAbiToolInput)" Outputs="$(FuiCsBuildDir)generate-abi.mjs">
     <Exec Command="$(_FuiCsEsbuild) ../abi/generate-fui-cs.ts $(_FuiCsNodeEsbuildArgs) --outfile=build/generate-abi.mjs" WorkingDirectory="$(FuiCsRoot)" />
+  </Target>
+
+  <!-- The C# ABI bindings, the JSImport shims and the module list, from the C headers and the SDK's uses. -->
+  <Target Name="FuiCsGenerateAbi" DependsOnTargets="FuiCsBundleAbiGenerator" Inputs="@(_FuiCsAbiInput);$(FuiCsBuildDir)generate-abi.mjs" Outputs="$(FuiCsBuildDir)abi.stamp">
     <Exec Command="node build/generate-abi.mjs fui-cs-ffi$(_FuiCsCheckFlag)" WorkingDirectory="$(FuiCsRoot)" />
     <Touch Files="$(FuiCsBuildDir)abi.stamp" AlwaysCreate="true" />
   </Target>

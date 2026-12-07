@@ -260,6 +260,14 @@ public partial interface IFuiAbi
     bool HostCutFocusedTextSelection();
     bool HostCutTextSelectionSnapshot(ulong handle);
     bool HostDeleteFocusedTextRange(uint start, uint end);
+    uint HostFileCapabilities();
+    void HostFileCreateWriter(uint requestId, string suggestedName, string mimeType, string fileExtension);
+    void HostFilePick(uint requestId, string accept, bool multiple);
+    void HostFileSaveBytes(uint requestId, string suggestedName, string mimeType, string fileExtension, ReadOnlySpan<byte> bytes);
+    void HostFileSaveText(uint requestId, string suggestedName, string mimeType, string fileExtension, string text);
+    void HostFileWriterFinish(uint requestId, string writerId);
+    void HostFileWriterWriteBytes(uint requestId, string writerId, ReadOnlySpan<byte> bytes);
+    void HostFileWriterWriteText(uint requestId, string writerId, string text);
     void HostFreezeTextSelectionSnapshot(ulong handle);
     uint HostGetAccentColor();
     float HostGetDevicePixelRatio();

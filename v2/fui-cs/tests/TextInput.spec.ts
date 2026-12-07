@@ -80,9 +80,9 @@ test.describe('TextInput in the host', () => {
     await clickInput(page, 'text-input-plain');
     await page.evaluate(async () => { await navigator.clipboard.writeText('pasted 文字'); });
 
-    await page.keyboard.press('Control+V');
+    await page.keyboard.press('ControlOrMeta+V');
     await expect.poll(async () => await value(page)).toBe('Value: "pasted 文字"');
-    await page.keyboard.press('Control+A');
+    await page.keyboard.press('ControlOrMeta+A');
     await expect.poll(async () => await selection(page)).toBe('Selection: 0-9 (bytes 0-13)');
     await page.keyboard.press('Backspace');
     await expect.poll(async () => await value(page)).toBe('Value: <empty>');
@@ -151,8 +151,8 @@ test.describe('TextInput in the host', () => {
       const editor = document.querySelector('input[data-effindom-hidden-editor]');
       return editor instanceof HTMLInputElement ? `${editor.type} ${editor.autocomplete}` : null;
     })).toBe('password current-password');
-    await page.keyboard.press('Control+A');
-    await page.keyboard.press('Control+C');
+    await page.keyboard.press('ControlOrMeta+A');
+    await page.keyboard.press('ControlOrMeta+C');
     await nextFrames(page);
     expect(await page.evaluate(async () => await navigator.clipboard.readText())).toBe('before');
     expect(errors).toEqual([]);

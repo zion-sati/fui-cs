@@ -113,6 +113,47 @@ public partial class RecordingFuiAbi : IFuiAbi
         return default;
     }
 
+    public virtual uint HostFileCapabilities()
+    {
+        Calls.Add(new AbiCall("fui_file_capabilities", []));
+        return default;
+    }
+
+    public virtual void HostFileCreateWriter(uint requestId, string suggestedName, string mimeType, string fileExtension)
+    {
+        Calls.Add(new AbiCall("fui_file_create_writer", [requestId, suggestedName, mimeType, fileExtension]));
+    }
+
+    public virtual void HostFilePick(uint requestId, string accept, bool multiple)
+    {
+        Calls.Add(new AbiCall("fui_file_pick", [requestId, accept, multiple]));
+    }
+
+    public virtual void HostFileSaveBytes(uint requestId, string suggestedName, string mimeType, string fileExtension, ReadOnlySpan<byte> bytes)
+    {
+        Calls.Add(new AbiCall("fui_file_save_bytes", [requestId, suggestedName, mimeType, fileExtension, bytes.ToArray()]));
+    }
+
+    public virtual void HostFileSaveText(uint requestId, string suggestedName, string mimeType, string fileExtension, string text)
+    {
+        Calls.Add(new AbiCall("fui_file_save_text", [requestId, suggestedName, mimeType, fileExtension, text]));
+    }
+
+    public virtual void HostFileWriterFinish(uint requestId, string writerId)
+    {
+        Calls.Add(new AbiCall("fui_file_writer_finish", [requestId, writerId]));
+    }
+
+    public virtual void HostFileWriterWriteBytes(uint requestId, string writerId, ReadOnlySpan<byte> bytes)
+    {
+        Calls.Add(new AbiCall("fui_file_writer_write_bytes", [requestId, writerId, bytes.ToArray()]));
+    }
+
+    public virtual void HostFileWriterWriteText(uint requestId, string writerId, string text)
+    {
+        Calls.Add(new AbiCall("fui_file_writer_write_text", [requestId, writerId, text]));
+    }
+
     public virtual void HostFreezeTextSelectionSnapshot(ulong handle)
     {
         Calls.Add(new AbiCall("fui_freeze_text_selection_snapshot", [handle]));

@@ -301,5 +301,40 @@ public static class NodeExtensions
             node.Drop += handler;
             return node;
         }
+
+        /// <summary>Sets <see cref="Node.AllowExternalDrop"/>.</summary>
+        public TNode AllowExternalDrop(bool allow = true)
+        {
+            node.AllowExternalDrop = allow;
+            return node;
+        }
+
+        /// <summary>Adds a handler to <see cref="Node.ExternalDragEnter"/>.</summary>
+        public TNode OnExternalDragEnter(Action<ExternalDropEventArgs> handler)
+        {
+            node.ExternalDragEnter += handler;
+            return node;
+        }
+
+        /// <summary>Adds a handler to <see cref="Node.ExternalDragOver"/>.</summary>
+        public TNode OnExternalDragOver(Action<ExternalDropEventArgs> handler)
+        {
+            node.ExternalDragOver += handler;
+            return node;
+        }
+
+        /// <summary>Adds a handler to <see cref="Node.ExternalDragLeave"/>.</summary>
+        public TNode OnExternalDragLeave(Action<ExternalDropEventArgs> handler)
+        {
+            node.ExternalDragLeave += handler;
+            return node;
+        }
+
+        /// <summary>Adds a handler to <see cref="Node.ExternalDrop"/>.</summary>
+        public TNode OnExternalDrop(Action<ExternalDropEventArgs> handler)
+        {
+            node.ExternalDrop += handler;
+            return node;
+        }
     }
 }

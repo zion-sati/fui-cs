@@ -51,7 +51,7 @@ test.describe('TextArea on the advanced controls route', () => {
   test('Enter adds lines and Tab inserts a tab, until Accepts Tab is off and Tab moves on', async ({ page }) => {
     const errors = await openTextArea(page);
     await clickArea(page);
-    await page.keyboard.press('Control+End');
+    await page.keyboard.press('ControlOrMeta+End');
 
     await page.keyboard.press('Enter');
     await page.keyboard.type('Added');
@@ -95,7 +95,7 @@ test.describe('TextArea on the advanced controls route', () => {
 
     await clickNode(page, 'demo-advanced-controls:read-only-toggle');
     await clickArea(page);
-    await page.keyboard.press('Control+A');
+    await page.keyboard.press('ControlOrMeta+A');
     await page.keyboard.press('Backspace');
     await expect.poll(async () => await textLength(page)).toBe(0);
     await expect.poll(async () => (await debugNodes(page)).some((node) => node.semanticLabel.startsWith('Type notes here'))).toBe(true);

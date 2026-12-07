@@ -1,5 +1,8 @@
 using System.Runtime.InteropServices.JavaScript;
+using System.Threading;
 using System.Threading.Tasks;
+
+using NetWasm.Browser;
 
 namespace FuiCs.Workers.Hosting;
 
@@ -39,6 +42,11 @@ internal sealed class JsWorkerHost : IWorkerHost
 
     public void CancelFetch(uint requestId) => AbortFetch(requestId);
 
+    public Task<BrowserFile> ReceiveFileAsync(string token, CancellationToken cancellationToken) =>
+        BrowserFiles.ReceiveAsync(token, cancellationToken);
+
+    public void WriteChunk(byte[] bytes) => NotifyBytes("chunk", bytes);
+
     [JSImport("fetch", "fui_worker_host")]
     private static extern Task<string> FetchImport(uint requestId, string method, string url, string headers, byte[] body);
 
@@ -47,4 +55,7 @@ internal sealed class JsWorkerHost : IWorkerHost
 
     [JSImport("notify", "fui_worker_host")]
     private static extern void Notify(string operation, string text);
+
+    [JSImport("notifyBytes", "fui_worker_host")]
+    private static extern void NotifyBytes(string operation, byte[] bytes);
 }

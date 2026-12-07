@@ -242,6 +242,23 @@ public static class HostEvents
     /// <summary>A worker's progress (kind 0), result (1) or failure (2).</summary>
     public static void OnWorkerMessage(uint workerId, uint kind, string text) => WorkerMessage?.Invoke(workerId, kind, text);
 
+    /// <summary>
+    /// A drag from outside the page entered (1), moved over (2), left (3) or dropped on (4) the node under the pointer;
+    /// <paramref name="payload"/> holds its items. Returns the effect the target accepts.
+    /// </summary>
+    public static uint OnExternalDragEvent(uint eventType, ulong handle, float x, float y, uint modifiers, byte[] payload) =>
+        ExternalDragEvent?.Invoke(eventType, handle, x, y, modifiers, payload) ?? 0;
+
+    /// <summary>A chunk of output from a worker's job, in order.</summary>
+    public static void OnWorkerChunk(uint workerId, byte[] bytes) => WorkerChunk?.Invoke(workerId, bytes);
+
+    /// <summary>
+    /// A file request finished with a status (1 success, 2 cancelled, 3 failed), up to two byte counts and a payload:
+    /// on success the request's result, otherwise the message.
+    /// </summary>
+    public static void OnFileResult(uint requestId, uint status, double first, double second, byte[] payload) =>
+        FileResult?.Invoke(requestId, status, first, second, payload);
+
     /// <summary>Host entry point, called by the generated exports; applications do not call it.</summary>
     public static void OnSvgLoaded(uint svgId, float width, float height) => SvgLoaded?.Invoke(svgId, width, height);
 
@@ -263,6 +280,12 @@ public static class HostEvents
     internal static Action<uint, string>? FetchFailed { get; set; }
 
     internal static Action<uint, uint, string>? WorkerMessage { get; set; }
+
+    internal static Action<uint, byte[]>? WorkerChunk { get; set; }
+
+    internal static Func<uint, ulong, float, float, uint, byte[], uint>? ExternalDragEvent { get; set; }
+
+    internal static Action<uint, uint, double, double, byte[]>? FileResult { get; set; }
 
     internal static Action<uint, float, float>? SvgLoaded { get; set; }
 

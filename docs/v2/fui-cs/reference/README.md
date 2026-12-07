@@ -199,6 +199,9 @@ One page per public type, generated from the SDK's XML documentation by `npm run
 | [`DropShadow`](DropShadow.md) | record struct | A shadow behind a box: its color, offset, blur and spread. |
 | [`Easing`](Easing.md) | class | Maps linear progress from 0 to 1 to eased progress. |
 | [`Easings`](Easings.md) | class | The built-in easings. |
+| [`ExternalDropEventArgs`](ExternalDropEventArgs.md) | class | A drag from outside the page entering, moving over, leaving or dropping on a node. |
+| [`ExternalDropItemInfo`](ExternalDropItemInfo.md) | class | An item of a drag from outside the page. |
+| [`ExternalDropItemKind`](ExternalDropItemKind.md) | enum | What an item dragged in from outside the page is. |
 | [`FocusChangedEventArgs`](FocusChangedEventArgs.md) | class | A node gaining or losing keyboard focus. |
 | [`FrameScheduler`](FrameScheduler.md) | class | Coalesces retained mutations into one commit per frame, and runs loaded and after-commit callbacks. |
 | [`GestureEventArgs`](GestureEventArgs.md) | class | Pan and pinch gesture events. |
@@ -257,10 +260,25 @@ One page per public type, generated from the SDK's XML documentation by `npm run
 
 | Type | Kind | Summary |
 |---|---|---|
+| [`BrowserFileWriter`](BrowserFileWriter.md) | class | Writes a file the user chose in the save picker a chunk at a time; [`BrowserFileWriter.FinishAsync`](BrowserFileWriter.md) commits it. |
 | [`FetchException`](FetchException.md) | class | The host could not complete a [`FetchRequest`](FetchRequest.md) (a network failure or a blocked request). |
 | [`FetchRequest`](FetchRequest.md) | class | An HTTP request sent through the host. |
 | [`FetchRequestExtensions`](FetchRequestExtensions.md) | class | Fluent configuration for [`FetchRequest`](FetchRequest.md). |
 | [`FetchResponse`](FetchResponse.md) | record | The host's answer to a [`FetchRequest`](FetchRequest.md): its status and final URL. |
+| [`FileCapabilities`](FileCapabilities.md) | class | What the browser's file support offers. |
+| [`FileErrorEventArgs`](FileErrorEventArgs.md) | class | A file request failing. |
+| [`FileOpenRequest`](FileOpenRequest.md) | class | Picks files to open with the browser's file picker. |
+| [`FileReadChunk`](FileReadChunk.md) | class | A chunk of a worker's output: where it starts in the output, the processed file's size, and its bytes. |
+| [`FileRequestExtensions`](FileRequestExtensions.md) | class | Fluent configuration for [`FileOpenRequest`](FileOpenRequest.md) and [`FileSaveRequest`](FileSaveRequest.md). |
+| [`Files`](Files.md) | class | The browser's files: the file picker, saving, chunked writers, and processing a file in a worker. |
+| [`FileSaveMode`](FileSaveMode.md) | enum | How the host saved a file. |
+| [`FileSaveRequest`](FileSaveRequest.md) | class | Saves a file: through the browser's save picker where there is one, otherwise as a download. |
+| [`FileSaveResult`](FileSaveResult.md) | record | A saved file: the name it was saved under, how, and its size. |
+| [`FileWorkerProcessProgress`](FileWorkerProcessProgress.md) | record | A worker's progress through a file: the bytes it reports processed, the file's size, and the output file. |
+| [`FileWorkerProcessRequest`](FileWorkerProcessRequest.md) | class | Processes a browser file in a worker. |
+| [`FileWorkerProcessRequestExtensions`](FileWorkerProcessRequestExtensions.md) | class | Fluent configuration for [`FileWorkerProcessRequest`](FileWorkerProcessRequest.md). |
+| [`FileWorkerProcessResult`](FileWorkerProcessResult.md) | record | A worker finished a file: the bytes it last reported processed, the output file, and the job's result. |
+| [`FileWriteProgress`](FileWriteProgress.md) | record struct | A chunk a [`BrowserFileWriter`](BrowserFileWriter.md) wrote: its size, and the writer's total so far. |
 | [`HostContext`](HostContext.md) | record | The host the application runs in: its platform family, environment and capabilities. |
 | [`KeyboardShortcuts`](KeyboardShortcuts.md) | class | The platform's keyboard conventions: which modifier drives shortcuts and text navigation, undo and redo detection, and shortcut labels. |
 | [`Navigation`](Navigation.md) | class | The host's current route and navigation. |
@@ -285,6 +303,7 @@ One page per public type, generated from the SDK's XML documentation by `npm run
 | [`FetchResponse`](Workers.FetchResponse.md) | record | The host's answer to a worker's [`FetchRequest`](Workers.FetchRequest.md): its status and final URL, without the body. |
 | [`IWorkerHost`](Workers.IWorkerHost.md) | interface | The worker's side of the page link, which the worker project's generated exports provide. |
 | [`WorkerEntries`](Workers.WorkerEntries.md) | class | The named entries a worker project offers; the page starts one with `new Worker(path, "name")`. |
+| [`WorkerFile`](Workers.WorkerFile.md) | class | The file a page's `FileWorkerProcessRequest` hands its worker job, and the way back for the job's output: the page raises its `Chunk` event for each chunk and writes the output to the file the user picked. |
 | [`WorkerHosting`](Workers.Hosting.WorkerHosting.md) | class | Runs the worker's entries for its generated exports. |
 | [`WorkerJob`](Workers.WorkerJob.md) | class | A worker job with state: [`WorkerJob.OnStart`](Workers.WorkerJob.md) receives the input, then [`WorkerJob.Run`](Workers.WorkerJob.md) does the work, awaiting [`WorkerJob.YieldAsync`](Workers.WorkerJob.md) between slices. |
 | [`WorkerJobException`](Workers.WorkerJobException.md) | class | A worker job's failure, with the message the job gave; the page receives it as the worker's error. |

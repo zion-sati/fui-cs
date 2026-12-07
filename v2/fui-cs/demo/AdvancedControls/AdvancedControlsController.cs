@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 
 using FuiCs;
+using FuiCs.Demo.AdvancedControls.ExternalDrop;
 using FuiCs.Demo.AdvancedControls.Fetch;
 using FuiCs.Demo.AdvancedControls.Reorder;
 using FuiCs.Demo.AdvancedControls.TextAreaDemo;
@@ -11,9 +12,8 @@ using FuiCs.Demo.DesignSystem;
 namespace FuiCs.Demo.AdvancedControls;
 
 /// <summary>
-/// Drives the route: the transition and smooth-scroll showcase, the prime worker and its progress bar, and the reorder
-/// and fetch sections, spliced into the reference's section order. The reference's external file drop joins with the
-/// file support of 4.4G.
+/// Drives the route: the transition and smooth-scroll showcase, the prime worker and its progress bar, and the reorder,
+/// fetch and external file drop sections, spliced into the reference's section order.
 /// </summary>
 internal sealed class AdvancedControlsController : IRoutePageLifecycleOwner
 {
@@ -48,10 +48,12 @@ internal sealed class AdvancedControlsController : IRoutePageLifecycleOwner
 
     public FetchDemoSection FetchDemo { get; } = new();
 
+    public ExternalDropDemoSection ExternalDropDemo { get; } = new(WorkerPath);
+
     public IReadOnlyList<RoutePageSection> BuildSections()
     {
         var sections = View.BuildSections();
-        return [TextAreaDemo.BuildSection(), sections[0], ReorderDemo.BuildSection(), sections[1], FetchDemo.BuildSection(), sections[2], sections[3], sections[4]];
+        return [TextAreaDemo.BuildSection(), sections[0], ReorderDemo.BuildSection(), sections[1], FetchDemo.BuildSection(), sections[2], sections[3], sections[4], ExternalDropDemo.BuildSection()];
     }
 
     public void ApplyTheme(Theme theme)
@@ -66,6 +68,7 @@ internal sealed class AdvancedControlsController : IRoutePageLifecycleOwner
         TextAreaDemo.Dispose();
         ReorderDemo.Dispose();
         FetchDemo.Dispose();
+        ExternalDropDemo.Dispose();
         Model.ActiveWorker?.Dispose();
         Model.ActiveWorker = null;
     }

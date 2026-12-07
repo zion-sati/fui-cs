@@ -37,6 +37,7 @@ colors and sizing, and `IDisposable` for anything holding native resources.
 ## Platform
 
 - [Host services, host events and workers](./HOST_SERVICES_AND_WORKERS.md)
+- [Browser files and external drops](./BROWSER_FILES.md)
 - [Quickstart: routed applications](./QUICKSTART.md#routed-applications)
 
 ## Contributing

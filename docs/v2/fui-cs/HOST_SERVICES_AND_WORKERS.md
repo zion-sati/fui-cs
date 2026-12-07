@@ -141,6 +141,9 @@ var worker = new Worker("workers/Reports", "summarize")
 - `Cancel()` asks the job to stop and silences its progress. `Dispose()`, and
   mounting a new root, cancel a running worker and silence it.
 
+To process a browser file in a worker, a chunk at a time, use
+`Files.ProcessFileInWorker` ([Browser files](./BROWSER_FILES.md#processing-a-file-in-a-worker)).
+
 ### The worker project
 
 A worker project is a NetWasm `JsModule` for the `worker` host that references

@@ -76,6 +76,69 @@ export function fui_delete_focused_text_range(start: number, end: number): boole
   return Boolean(callHarness(MODULE, "fui_delete_focused_text_range", () => [start, end]));
 }
 
+export function fui_file_capabilities(): number {
+  return Number(callHarness(MODULE, "fui_file_capabilities", () => []));
+}
+
+export function fui_file_create_writer(requestId: number, suggestedName: string, mimeType: string, fileExtension: string): void {
+  callHarness(MODULE, "fui_file_create_writer", (memory) => {
+    const suggestedNameBytes = memory.writeUtf8(suggestedName);
+    const mimeTypeBytes = memory.writeUtf8(mimeType);
+    const fileExtensionBytes = memory.writeUtf8(fileExtension);
+    return [requestId, suggestedNameBytes.ptr, suggestedNameBytes.len, mimeTypeBytes.ptr, mimeTypeBytes.len, fileExtensionBytes.ptr, fileExtensionBytes.len];
+  });
+}
+
+export function fui_file_pick(requestId: number, accept: string, multiple: boolean): void {
+  callHarness(MODULE, "fui_file_pick", (memory) => {
+    const acceptBytes = memory.writeUtf8(accept);
+    return [requestId, acceptBytes.ptr, acceptBytes.len, multiple ? 1 : 0];
+  });
+}
+
+export function fui_file_save_bytes(requestId: number, suggestedName: string, mimeType: string, fileExtension: string, bytes: Uint8Array): void {
+  callHarness(MODULE, "fui_file_save_bytes", (memory) => {
+    const suggestedNameBytes = memory.writeUtf8(suggestedName);
+    const mimeTypeBytes = memory.writeUtf8(mimeType);
+    const fileExtensionBytes = memory.writeUtf8(fileExtension);
+    const bytesBytes = memory.writeBytes(bytes);
+    return [requestId, suggestedNameBytes.ptr, suggestedNameBytes.len, mimeTypeBytes.ptr, mimeTypeBytes.len, fileExtensionBytes.ptr, fileExtensionBytes.len, bytesBytes.ptr, bytesBytes.len];
+  });
+}
+
+export function fui_file_save_text(requestId: number, suggestedName: string, mimeType: string, fileExtension: string, text: string): void {
+  callHarness(MODULE, "fui_file_save_text", (memory) => {
+    const suggestedNameBytes = memory.writeUtf8(suggestedName);
+    const mimeTypeBytes = memory.writeUtf8(mimeType);
+    const fileExtensionBytes = memory.writeUtf8(fileExtension);
+    const textBytes = memory.writeUtf8(text);
+    return [requestId, suggestedNameBytes.ptr, suggestedNameBytes.len, mimeTypeBytes.ptr, mimeTypeBytes.len, fileExtensionBytes.ptr, fileExtensionBytes.len, textBytes.ptr, textBytes.len];
+  });
+}
+
+export function fui_file_writer_finish(requestId: number, writerId: string): void {
+  callHarness(MODULE, "fui_file_writer_finish", (memory) => {
+    const writerIdBytes = memory.writeUtf8(writerId);
+    return [requestId, writerIdBytes.ptr, writerIdBytes.len];
+  });
+}
+
+export function fui_file_writer_write_bytes(requestId: number, writerId: string, bytes: Uint8Array): void {
+  callHarness(MODULE, "fui_file_writer_write_bytes", (memory) => {
+    const writerIdBytes = memory.writeUtf8(writerId);
+    const bytesBytes = memory.writeBytes(bytes);
+    return [requestId, writerIdBytes.ptr, writerIdBytes.len, bytesBytes.ptr, bytesBytes.len];
+  });
+}
+
+export function fui_file_writer_write_text(requestId: number, writerId: string, text: string): void {
+  callHarness(MODULE, "fui_file_writer_write_text", (memory) => {
+    const writerIdBytes = memory.writeUtf8(writerId);
+    const textBytes = memory.writeUtf8(text);
+    return [requestId, writerIdBytes.ptr, writerIdBytes.len, textBytes.ptr, textBytes.len];
+  });
+}
+
 export function fui_freeze_text_selection_snapshot(handle: bigint): void {
   callHarness(MODULE, "fui_freeze_text_selection_snapshot", () => [handle]);
 }
